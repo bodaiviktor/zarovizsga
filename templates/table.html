@@ -1,22 +1,219 @@
-<!doctype html><html><head><meta charset="utf-8"><title>zarovizsga — Táblázat</title>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-</head><body class="bg-white">
-<nav class="navbar navbar-light bg-light"><div class="container-fluid"><span class="navbar-brand mb-0 h1">zarovizsga</span>
-    <div>Bejelentkezve: {{username}} ({{role}}) — <a href="{{ url_for('logout') }}">Kijelentkezés</a></div></div></nav>
-<div class="container py-4"><h4>Vizsga adatok</h4>
-  <table class="table table-bordered" id="examTable"><thead class="table-light"><tr>
-    <th>Hallgató (Neptun - Név)</th><th>Szakdolgozat (Tanszéki)</th><th>Szakdolgozat (Külső)</th><th>Szakdolgozat (Végső)</th>
-    <th>Tantárgy 1</th><th>Tantárgy 2</th><th>Tétel 1</th><th>Tétel 2</th><th>Művelet</th></tr></thead><tbody>
-    {% for r in rows %}<tr data-id="{{r['rec_id']}}"><td>{{r['neptun']}} - {{r['name']}}</td>
-      <td class="editable" data-field="thesis_internal">{{ r['thesis_internal'] or '' }}</td>
-      <td class="editable" data-field="thesis_external">{{ r['thesis_external'] or '' }}</td>
-      <td class="editable" data-field="thesis_final">{{ r['thesis_final'] or '' }}</td>
-      <td class="editable" data-field="subject1">{{ r['subject1'] or '' }}</td>
-      <td class="editable" data-field="subject2">{{ r['subject2'] or '' }}</td>
-      <td class="editable" data-field="topic1">{{ r['topic1'] or '' }}</td>
-      <td class="editable" data-field="topic2">{{ r['topic2'] or '' }}</td>
-      <td><button class="btn btn-sm btn-success saveBtn">Mentés</button></td></tr>{% endfor %}
-  </tbody></table></div>
-<script>const role = "{{ role }}"; $(function(){ if(role !== 'jegyzo'){ $('.editable').each(function(){ $(this).attr('contenteditable', false).css('background','#f8f9fa'); }); $('.saveBtn').hide(); return; } $('.editable').attr('contenteditable', true).css('background','#fff7e6'); $('.saveBtn').on('click', function(){ const tr=$(this).closest('tr'); const id=tr.data('id'); const payload={}; tr.find('.editable').each(function(){ const f=$(this).data('field'); payload[f] = $(this).text().trim(); }); $.ajax({ url: '/api/records/'+id, type: 'PUT', contentType: 'application/json', data: JSON.stringify(payload), success:function(){ alert('Mentve'); } }); }); });</script>
-</body></html>
+<!doctype html>
+<html lang="hu">
+<head>
+    <meta charset="utf-8">
+    <title>zarovizsga — Táblázat</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-light bg-white shadow-sm">
+    <div class="container-fluid">
+        <span class="navbar-brand mb-0 h1">zarovizsga</span>
+        <div>
+            Bejelentkezve: {{ username }} ({{ user_role }}) —
+            <a href="{{ url_for('logout') }}">Kijelentkezés</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">Vizsga adatok</h4>
+
+        {% if user_role == 'jegyzo' %}
+        <form method="post" action="{{ url_for('add_student') }}">
+            <button type="submit" class="btn btn-sm btn-primary">+ Új sor</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <table class="table table-bordered bg-white align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Hallgató</th>
+                <th>Szakdolgozat<br>(tanszéki / külső / végső)</th>
+                <th>Tantárgyak<br>(1 / 2)</th>
+                <th>Tételek<br>(1 / 2)</th>
+                <th>Megjegyzés</th>
+                {% if user_role == 'jegyzo' %}
+                <th>Művelet</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+        {% for s in students %}
+            <tr data-id="{{ s['id'] }}">
+                <!-- HALLGATÓ NÉV -->
+                <td>
+                    {% if user_role == 'jegyzo' %}
+                        <select class="form-select form-select-sm row-field" name="name">
+                            <option value="">-</option>
+                            {% for n in name_options %}
+                                <option value="{{ n['name'] }}"
+                                    {% if s['name'] == n['name'] %}selected{% endif %}>
+                                    {{ n['name'] }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    {% else %}
+                        {{ s['name'] or '-' }}
+                    {% endif %}
+                </td>
+
+                <!-- SZAKDOLGOZAT JEGYEK -->
+                <td>
+                    {% if user_role == 'jegyzo' %}
+                        <select class="form-select form-select-sm row-field"
+                                name="szak_tanszeki">
+                            <option value="">-</option>
+                            {% for i in range(1, 6) %}
+                                <option value="{{ i }}"
+                                    {% if s['szak_tanszeki'] == i %}selected{% endif %}>
+                                    {{ i }}
+                                </option>
+                            {% endfor %}
+                        </select>
+
+                        <select class="form-select form-select-sm mt-1 row-field"
+                                name="szak_kulso">
+                            <option value="">-</option>
+                            {% for i in range(1, 6) %}
+                                <option value="{{ i }}"
+                                    {% if s['szak_kulso'] == i %}selected{% endif %}>
+                                    {{ i }}
+                                </option>
+                            {% endfor %}
+                        </select>
+
+                        <select class="form-select form-select-sm mt-1 row-field"
+                                name="szak_vegso">
+                            <option value="">-</option>
+                            {% for i in range(1, 6) %}
+                                <option value="{{ i }}"
+                                    {% if s['szak_vegso'] == i %}selected{% endif %}>
+                                    {{ i }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    {% else %}
+                        {{ s['szak_tanszeki'] or '-' }} /
+                        {{ s['szak_kulso'] or '-' }} /
+                        {{ s['szak_vegso'] or '-' }}
+                    {% endif %}
+                </td>
+
+                <!-- TANTÁRGYAK -->
+                <td>
+                    {% if user_role == 'jegyzo' %}
+                        <select class="form-select form-select-sm row-field"
+                                name="tantargy1">
+                            <option value="">-</option>
+                            {% for subj in subjects %}
+                                <option value="{{ subj['id'] }}"
+                                    {% if s['tantargy1'] == subj['id'] %}selected{% endif %}>
+                                    {{ subj['name'] }}
+                                </option>
+                            {% endfor %}
+                        </select>
+
+                        <select class="form-select form-select-sm mt-1 row-field"
+                                name="tantargy2">
+                            <option value="">-</option>
+                            {% for subj in subjects %}
+                                <option value="{{ subj['id'] }}"
+                                    {% if s['tantargy2'] == subj['id'] %}selected{% endif %}>
+                                    {{ subj['name'] }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    {% else %}
+                        {{ subject_map.get(s['tantargy1'], '-') }}<br>
+                        {{ subject_map.get(s['tantargy2'], '-') }}
+                    {% endif %}
+                </td>
+
+                <!-- TÉTELEK -->
+                <td>
+                    {% if user_role == 'jegyzo' %}
+                        <select class="form-select form-select-sm row-field"
+                                name="tetel1">
+                            <option value="">-</option>
+                            {% for top in topics %}
+                                <option value="{{ top['id'] }}"
+                                    {% if s['tetel1'] == top['id'] %}selected{% endif %}>
+                                    {{ top['name'] }}
+                                </option>
+                            {% endfor %}
+                        </select>
+
+                        <select class="form-select form-select-sm mt-1 row-field"
+                                name="tetel2">
+                            <option value="">-</option>
+                            {% for top in topics %}
+                                <option value="{{ top['id'] }}"
+                                    {% if s['tetel2'] == top['id'] %}selected{% endif %}>
+                                    {{ top['name'] }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    {% else %}
+                        {{ topic_map.get(s['tetel1'], '-') }}<br>
+                        {{ topic_map.get(s['tetel2'], '-') }}
+                    {% endif %}
+                </td>
+
+                <!-- MEGJEGYZÉS -->
+                <td>
+                    {% if user_role == 'jegyzo' %}
+                        <textarea class="form-control form-control-sm row-field"
+                                  name="megjegyzes" rows="2">{{ s['megjegyzes'] or '' }}</textarea>
+                    {% else %}
+                        {{ s['megjegyzes'] or '' }}
+                    {% endif %}
+                </td>
+
+                {% if user_role == 'jegyzo' %}
+                <!-- MENTÉS GOMB -->
+                <td>
+                    <button type="button" class="btn btn-sm btn-success save-row">
+                        Mentés
+                    </button>
+                </td>
+                {% endif %}
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if user_role == 'jegyzo' %}
+<script>
+    document.querySelectorAll(".save-row").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            const tr = btn.closest("tr");
+            const id = tr.dataset.id;
+            const fields = {};
+
+            tr.querySelectorAll(".row-field").forEach(function (el) {
+                fields[el.name] = el.value;
+            });
+
+            fetch("/save", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    id: id,
+                    fields: fields
+                })
+            }).then(r => r.json()).then(data => {
+                // opcionálisan jelezhetjük, hogy mentve:
+                console.log("Mentés válasz:", data);
+            });
+        });
+    });
+</script>
+{% endif %}
+
+</body>
+</html>

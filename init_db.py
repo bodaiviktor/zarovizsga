@@ -1,13 +1,18 @@
 import sqlite3
+import os
 
 DB_FILE = "zarovizsga.db"
 
-conn = sqlite3.connect(DB_FILE)
-cur = conn.cursor()
+# Ha létezik régi adatbázis, töröljük (demo célra jó így)
+if os.path.exists(DB_FILE):
+    os.remove(DB_FILE)
 
-# --- Users tábla ---
-cur.execute("""
-CREATE TABLE IF NOT EXISTS users (
+conn = sqlite3.connect(DB_FILE)
+c = conn.cursor()
+
+# USERS - jegyző, vizsgáztató
+c.execute("""
+CREATE TABLE users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT UNIQUE,
     password TEXT,
@@ -15,31 +20,88 @@ CREATE TABLE IF NOT EXISTS users (
 )
 """)
 
-# Demo felhasználók
-cur.execute("INSERT OR IGNORE INTO users(username,password,role) VALUES ('jegyzo','jegyzo123','jegyzo')")
-cur.execute("INSERT OR IGNORE INTO users(username,password,role) VALUES ('vizsgaztato','vizsga123','vizsgaztato')")
-
-# --- Students tábla ---
-cur.execute("""
-CREATE TABLE IF NOT EXISTS students (
+# HALLGATÓK - itt tároljuk a konkrét vizsgasorokat
+c.execute("""
+CREATE TABLE students (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT,
-    tanszek TEXT,
-    kulso TEXT,
-    veges TEXT,
-    targy1 TEXT,
-    targy2 TEXT,
-    tetel1 TEXT,
-    tetel2 TEXT
+    szak_tanszeki INTEGER,
+    szak_kulso INTEGER,
+    szak_vegso INTEGER,
+    tantargy1 INTEGER,
+    tantargy2 INTEGER,
+    tetel1 INTEGER,
+    tetel2 INTEGER,
+    megjegyzes TEXT
 )
 """)
 
-# Demo hallgatók
-students = ["Hallgató 1","Hallgató 2","Hallgató 3"]
-for s in students:
-    cur.execute("INSERT OR IGNORE INTO students(name,tanszek,kulso,veges,targy1,targy2,tetel1,tetel2) VALUES (?,?,?,?,?,?,?,?)",
-                (s,"1","1","1","tantárgy1","tantárgy2","tetel1","tetel2"))
+# TANTÁRGY LISTA (dropdown)
+c.execute("""
+CREATE TABLE subjects (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT
+)
+""")
+
+# TÉTEL LISTA (dropdown)
+c.execute("""
+CREATE TABLE topics (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT
+)
+""")
+
+# HALLGATÓ NÉV LISTA (névválasztó dropdownhoz)
+c.execute("""
+CREATE TABLE student_names (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT UNIQUE
+)
+""")
+
+# --- FELHASZNÁLÓK FELVÉTELE ---
+c.execute("INSERT INTO users (username, password, role) VALUES ('jegyzo', 'jegyzo123', 'jegyzo')")
+c.execute("INSERT INTO users (username, password, role) VALUES ('vizsgaztato', 'vizsga123', 'vizsgaztato')")
+
+# --- NÉVLISTA FELTÖLTÉSE ---
+name_list = [
+    ("Kovács Anna",),
+    ("Nagy Béla",),
+    ("Szabó Csilla",),
+    ("Tóth Gábor",),
+    ("Kiss Petra",),
+]
+c.executemany("INSERT INTO student_names (name) VALUES (?)", name_list)
+
+# --- DEMO HALLGATÓ SOROK (eleinte üres jegyekkel) ---
+students = [
+    ("Kovács Anna", None, None, None, None, None, None, None, ""),
+    ("Nagy Béla",   None, None, None, None, None, None, None, ""),
+    ("Szabó Csilla",None, None, None, None, None, None, None, "")
+]
+c.executemany("""
+    INSERT INTO students
+    (name, szak_tanszeki, szak_kulso, szak_vegso,
+     tantargy1, tantargy2, tetel1, tetel2, megjegyzes)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+""", students)
+
+# --- TANTÁRGYAK FELTÖLTÉSE (5 db) ---
+subjects = [
+    ("Tantárgy 1",),
+    ("Tantárgy 2",),
+    ("Tantárgy 3",),
+    ("Tantárgy 4",),
+    ("Tantárgy 5",)
+]
+c.executemany("INSERT INTO subjects (name) VALUES (?)", subjects)
+
+# --- TÉTELEK FELTÖLTÉSE (20 db) ---
+topics = [(f"Tétel {i}",) for i in range(1, 21)]
+c.executemany("INSERT INTO topics (name) VALUES (?)", topics)
 
 conn.commit()
 conn.close()
-print("Adatbázis inicializálva!")
+
+print("Adatbázis kész!")
