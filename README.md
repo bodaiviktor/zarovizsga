@@ -1,9 +1,5 @@
-# zarovizsga — egyszerű webalkalmazás (Flask + SQLite)
-
-Ez egy egyszerű, bemutató webalkalmazás a záróvizsga adminisztrációhoz.
-Cél: gyorsan futtatható demo, amiben van bejelentkezés, szerepkörök és egy táblázatos nézet:
-- Jegyző (szerkeszthet) és Vizsgáztató (csak olvas).
-
+# zarovizsga — webalkalmazás
+ 
 ## Futtatás (lokálisan, egyszerű)
 1. Python 3.10+ legyen telepítve.
 2. Hozz létre virtuális környezet:
