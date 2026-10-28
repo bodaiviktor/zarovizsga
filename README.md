@@ -30,7 +30,6 @@
 
 ## Demo felhasználók (init_db.py létrehozza)
 
-- jegyzo / jegyzo123   (jegyző — szerkeszthet)
+- jegyzo / 1234   (jegyző — szerkeszthet)
 
-- vizsgaztato / vizsga123 (vizsgáztató — csak olvashat)
 
