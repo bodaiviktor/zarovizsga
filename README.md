@@ -1,5 +1,8 @@
-# zarovizsga — webalkalmazás
- 
+# zarovizsga — egyszerű webalkalmazás (Flask + SQLite)
+
+
+- Jegyző (szerkeszthet) és Vizsgáztató (csak olvas).
+
 ## Futtatás (lokálisan, egyszerű)
 1. Python 3.10+ legyen telepítve.
 2. Hozz létre virtuális környezet:
@@ -30,6 +33,6 @@
 
 ## Demo felhasználók (init_db.py létrehozza)
 
-- jegyzo / 1234   (jegyző — szerkeszthet)
-
+- jegyzo / jegyzo123   (jegyző — szerkeszthet)
+- vizsgaztato / vizsga123 (vizsgáztató — csak olvashat)
 
