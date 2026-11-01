@@ -1,6 +1,5 @@
 ```mermaid
 erDiagram
-   erDiagram
     USERS ||--o{ EXAMS : "examiner_id"
     USERS ||--o{ AUDIT_LOGS : "user_id"
     STUDENTS ||--o{ EXAMS : "student_id"
