@@ -1,0 +1,193 @@
+
+<!doctype html>
+<html lang="hu">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Záróvizsga jegyzőkönyv kitöltése</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #f4f6f9; }
+        .section-title {
+            margin-top: 28px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #dee2e6;
+        }
+        label { font-weight: 500; }
+    </style>
+</head>
+<body>
+<div class="container py-4 py-md-5">
+    <div class="card shadow-sm">
+        <div class="card-body p-4 p-md-5">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <h2 class="mb-0">Záróvizsga jegyzőkönyv</h2>
+                <a href="/logout" class="btn btn-outline-secondary">Kijelentkezés</a>
+            </div>
+
+            <p class="text-secondary mt-2">
+                Töltsd ki a jegyzőkönyv adatait, majd mentsd el a nyomtatási nézet megnyitásához.
+            </p>
+
+            <form method="POST" id="minutes-form">
+                <h5 class="section-title">1. A hallgató adatai</h5>
+                <div class="row g-3 mt-1">
+                    <div class="col-md-6">
+                        <label class="form-label">Hallgató neve</label>
+                        <input class="form-control" name="student_name" value="{{ fields.get('student_name', '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Neptun-kód</label>
+                        <input class="form-control" name="neptun" value="{{ fields.get('neptun', '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Azonosító száma</label>
+                        <input class="form-control" name="student_id" value="{{ fields.get('student_id', '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Képzés / szak</label>
+                        <input class="form-control" name="program" value="{{ fields.get('program', '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Képzéskód</label>
+                        <input class="form-control" name="student_id" value="{{ fields.get('student_id', '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Záróvizsga időpontja</label>
+                        <input class="form-control" name="exam_date" value="{{ fields.get('exam_date', '') }}" placeholder="pl. 2026. 06. 15.">
+                    </div>
+                </div>
+
+                <h5 class="section-title">2. A vizsgabizottság adatai</h5>
+                <div class="row g-3 mt-1">
+                    <div class="col-md-6">
+                        <label class="form-label">Bizottság elnöke</label>
+                        <input class="form-control" name="chair_name" value="{{ fields.get('chair_name', '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Elnök azonosítója</label>
+                        <input class="form-control" name="chair_id" value="{{ fields.get('chair_id', '') }}">
+                    </div>
+                </div>
+
+                <h6 class="mt-4">Bizottsági tagok</h6>
+                {% for i in range(1, 9) %}
+                <div class="row g-3 mt-1">
+                    <div class="col-md-6">
+                        <label class="form-label">{{ i }}. tag neve</label>
+                        <input class="form-control" name="member{{ i }}_name" value="{{ fields.get('member' ~ i ~ '_name', '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">{{ i }}. tag azonosítója</label>
+                        <input class="form-control" name="member{{ i }}_id" value="{{ fields.get('member' ~ i ~ '_id', '') }}">
+                    </div>
+                </div>
+                {% endfor %}
+
+                <div class="row g-3 mt-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Jegyző neve</label>
+                        <input class="form-control" name="secretary_name" value="{{ fields.get('secretary_name', '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Jegyző azonosítója</label>
+                        <input class="form-control" name="secretary_id" value="{{ fields.get('secretary_id', '') }}">
+                    </div>
+                </div>
+
+                <h5 class="section-title">3. A szakdolgozat adatai</h5>
+                <div class="row g-3 mt-1">
+                    <div class="col-12">
+                        <label class="form-label">Szakdolgozat címe</label>
+                        <textarea class="form-control" name="thesis_title" rows="2">{{ fields.get('thesis_title', '') }}</textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Témavezető neve</label>
+                        <input class="form-control" name="supervisor_name" value="{{ fields.get('supervisor_name', '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Témavezető azonosítója</label>
+                        <input class="form-control" name="supervisor_id" value="{{ fields.get('supervisor_id', '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Bíráló neve</label>
+                        <input class="form-control" name="reviewer_name" value="{{ fields.get('reviewer_name', '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Bíráló azonosítója</label>
+                        <input class="form-control" name="reviewer_id" value="{{ fields.get('reviewer_id', '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Védés időpontja</label>
+                        <input class="form-control" name="defense_date" value="{{ fields.get('defense_date', '') }}">
+                    </div>
+                </div>
+
+                <h5 class="section-title">4. Tantárgyak és eredmények</h5>
+                <div class="row g-3 mt-1">
+                    <div class="col-md-6">
+                        <label class="form-label">I. tárgycsoport / tantárgy</label>
+                        <input class="form-control" name="subject1_name" value="{{ fields.get('subject1_name', '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">I. tárgycsoport jegye</label>
+                        <input class="form-control" name="subject1_grade" value="{{ fields.get('subject1_grade', '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">II. tárgycsoport / tantárgy</label>
+                        <input class="form-control" name="subject2_name" value="{{ fields.get('subject2_name', '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">II. tárgycsoport jegye</label>
+                        <input class="form-control" name="subject2_grade" value="{{ fields.get('subject2_grade', '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Védés érdemjegye</label>
+                        <input class="form-control" name="defense_grade" value="{{ fields.get('defense_grade', '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Összesített érdemjegy</label>
+                        <input class="form-control" name="overall_grade" value="{{ fields.get('overall_grade', '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">I. tárgycsoport eredménye</label>
+                        <input class="form-control" name="subject1_result" value="{{ fields.get('subject1_result', '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">II. tárgycsoport eredménye</label>
+                        <input class="form-control" name="subject2_result" value="{{ fields.get('subject2_result', '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Oklevél minősítése</label>
+                        <input class="form-control" name="diploma_grade" value="{{ fields.get('diploma_grade', '') }} "placeholder="SZÖEVGESEN">
+                    </div>
+                </div>
+
+                <h5 class="section-title">5. Vizsgakérdések</h5>
+                <div class="row g-3 mt-1">
+                    <div class="col-12">
+                        <label class="form-label">I. tárgycsoport kérdése / tétele</label>
+                        <textarea class="form-control" name="question1_description" rows="3">{{ fields.get('question1_description', '') }}</textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">II. tárgycsoport kérdése / tétele</label>
+                        <textarea class="form-control" name="question2_description" rows="3">{{ fields.get('question2_description', '') }}</textarea>
+                    </div>
+                </div>
+
+                <h5 class="section-title">6. Megjegyzések</h5>
+                <div class="mt-3">
+                    <label class="form-label">Megjegyzés</label>
+                    <textarea class="form-control" name="notes" rows="4">{{ fields.get('notes', '') }}</textarea>
+                </div>
+
+                <div class="mt-4 d-flex gap-2 flex-wrap">
+                    <button type="submit" class="btn btn-success">Mentés és nyomtatási nézet</button>
+                    <a href="/logout" class="btn btn-outline-secondary">Kijelentkezés</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

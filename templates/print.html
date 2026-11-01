@@ -1,0 +1,443 @@
+
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <title>Záróvizsga jegyzőkönyv</title>
+
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 17mm 20mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Times New Roman", serif;
+            font-size: 11pt;
+            line-height: 1.25;
+            color: #000;
+        }
+
+        .page {
+            width: 100%;
+            min-height: 260mm;
+            position: relative;
+        }
+
+        .page-break {
+            page-break-before: always;
+            break-before: page;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 15pt;
+            margin: 0 0 38px;
+            font-weight: bold;
+        }
+
+        .student-data {
+            margin-bottom: 28px;
+        }
+
+        .student-data p {
+            margin: 9px 0;
+        }
+
+        .section-title {
+            font-weight: bold;
+            margin: 24px 0 13px;
+        }
+
+        .committee {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 8px 0 25px;
+        }
+
+        .committee th,
+        .committee td {
+            padding: 5px 4px;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        .committee th {
+            font-weight: normal;
+            border-bottom: 1px solid #000;
+        }
+
+        .committee .role {
+            width: 22%;
+        }
+
+        .committee .name {
+            width: 37%;
+        }
+
+        .committee .id {
+            width: 23%;
+        }
+
+        .committee .signature {
+            width: 18%;
+        }
+
+        .committee td {
+            height: 27px;
+        }
+
+        .thesis-data {
+            margin-top: 35px;
+        }
+
+        .thesis-data p {
+            margin: 13px 0;
+        }
+
+        .results {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0 30px;
+        }
+
+        .results th,
+        .results td {
+            padding: 8px 5px;
+            text-align: left;
+        }
+
+        .results th:last-child,
+        .results td:last-child {
+            text-align: center;
+            width: 35%;
+        }
+
+        .question {
+            margin-top: 25px;
+        }
+
+        .question-title {
+            margin-bottom: 22px;
+        }
+
+        .question-answer {
+            min-height: 55px;
+            margin: 10px 0 25px;
+        }
+
+        .final-evaluation {
+            margin-top: 28px;
+        }
+
+        .final-evaluation p {
+            margin: 13px 0;
+        }
+
+        .official-statement {
+            text-align: center;
+            margin: 32px 0;
+            line-height: 1.5;
+        }
+
+        .notes {
+            margin-top: 22px;
+        }
+
+        .notes-value {
+            min-height: 35px;
+            margin-top: 8px;
+            white-space: pre-wrap;
+        }
+
+        .closing {
+            margin-top: 28px;
+        }
+
+        .signatures {
+            display: flex;
+            justify-content: space-between;
+            gap: 45px;
+            margin-top: 45px;
+        }
+
+        .signatures div {
+            width: 48%;
+        }
+
+        .signature-line {
+            border-top: 1px solid #000;
+            padding-top: 6px;
+            text-align: center;
+        }
+
+        .no-print {
+            margin: 25px 0;
+            display: flex;
+            gap: 10px;
+        }
+
+        .no-print button,
+        .no-print a {
+            padding: 10px 18px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+
+            .page {
+                min-height: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ELSŐ OLDAL -->
+<div class="page">
+
+    <h1>ZÁRÓVIZSGA JEGYZŐKÖNYV</h1>
+
+    <div class="student-data">
+        <p>
+            A hallgató neve:
+            <strong>{{ r['student_name'] or '' }}</strong>
+            &nbsp;&nbsp;&nbsp;
+            azonosító száma:
+            <strong>{{ r['student_id'] or '' }}</strong>
+        </p>
+
+        <p>
+            Neptunkód:
+            <strong>{{ r['neptun'] or '' }}</strong>
+        </p>
+
+        <p>
+            képzése:
+            <strong>{{ r['program'] or '' }}</strong>
+        </p>
+
+        <p>
+            A záróvizsga időpontja:
+            <strong>{{ r['exam_date'] or '' }}</strong>
+        </p>
+    </div>
+
+    <div class="section-title">
+        1. A záróvizsga-bizottság tagjai:
+    </div>
+
+    <table class="committee">
+        <thead>
+            <tr>
+                <th class="role"></th>
+                <th class="name">Név</th>
+                <th class="id">azonosító száma</th>
+                <th class="signature">aláírása</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                <td>elnök:</td>
+                <td>{{ r['chair_name'] or '' }}</td>
+                <td>{{ r['chair_id'] or '' }}</td>
+                <td></td>
+            </tr>
+
+            {% for i in range(1, 9) %}
+            <tr>
+                {% if i == 1 %}
+                <td rowspan="8">tagok:</td>
+                {% endif %}
+                <td>{{ r['member' ~ i ~ '_name'] or '' }}</td>
+                <td>{{ r['member' ~ i ~ '_id'] or '' }}</td>
+                <td></td>
+            </tr>
+            {% endfor %}
+
+            <tr>
+                <td>jegyzőkönyv-vezető:</td>
+                <td>{{ r['secretary_name'] or '' }}</td>
+                <td>{{ r['secretary_id'] or '' }}</td>
+                <td></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="thesis-data">
+        <div class="section-title">
+            2. Szakdolgozat/diplomamunka
+        </div>
+
+        <p>
+            Címe:
+            <strong>{{ r['thesis_title'] or '' }}</strong>
+        </p>
+
+        <p>
+            témavezető neve, azonosító száma:
+            <strong>{{ r['supervisor_name'] or '' }}</strong>
+            ({{ r['supervisor_id'] or '' }})
+        </p>
+
+        <p>
+            bíráló neve, azonosító száma (ha van):
+            <strong>{{ r['reviewer_name'] or '' }}</strong>
+            ({{ r['reviewer_id'] or '' }})
+        </p>
+
+        <p>
+            megvédésének időpontja:
+            <strong>{{ r['defense_date'] or '' }}</strong>
+        </p>
+    </div>
+
+</div>
+
+
+    <div class="section-title">
+        1. A záróvizsga részei:
+    </div>
+
+    <table class="results">
+        <thead>
+            <tr>
+                <th>Megnevezés:</th>
+                <th>értékelés</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                <td>Tárgycsoport I.</td>
+                <td>{{ r['subject1_grade'] or '' }}</td>
+            </tr>
+
+            <tr>
+                <td>Tárgycsoport II.</td>
+                <td>{{ r['subject2_grade'] or '' }}</td>
+            </tr>
+
+            <tr>
+                <td>Védés</td>
+                <td>{{ r['defense_grade'] or '' }}</td>
+            </tr>
+
+            <tr>
+                <td>A záróvizsga összesített eredménye:</td>
+                <td>{{ r['overall_grade'] or '' }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="section-title">
+        2. A záróvizsgán feltett kérdések
+    </div>
+
+    <div class="question">
+        <p class="question-title">
+            1. Tárgycsoport I. tárgycsoportból feltett kérdések:
+        </p>
+
+        <p><strong>Húzott tétel leírása</strong></p>
+
+        <div class="question-answer">
+            {{ r['question1_description'] or '' }}
+        </div>
+    </div>
+
+    <div class="question">
+        <p class="question-title">
+            2. Tárgycsoport II. tárgycsoportból feltett kérdések:
+        </p>
+
+        <p><strong>Húzott tétel leírása</strong></p>
+
+        <div class="question-answer">
+            {{ r['question2_description'] or '' }}
+        </div>
+    </div>
+
+    <div class="final-evaluation">
+        <div class="section-title">
+            3. A záróvizsga végső értékelése, minősítése:
+        </div>
+
+        <p>
+            Tárgycsoport I. tárgycsoport eredménye:
+            <strong>{{ r['subject1_result'] or '' }}</strong>
+        </p>
+
+        <p>
+            Tárgycsoport II. tárgycsoport eredménye:
+            <strong>{{ r['subject2_result'] or '' }}</strong>
+        </p>
+    </div>
+
+    <div class="official-statement">
+        Megállapítjuk, hogy
+        <strong>{{ r['student_name'] or 'hallgató neve' }}</strong>
+        <strong>{{ r['program'] or 'hallgató szak' }}</strong>
+        jelölt
+
+        <br>
+
+        a záróvizsgát letette, s ezzel a
+
+        <br>
+
+        <strong>{{ r['program'] or 'hallgató szak' }}</strong>
+        képesítést megszerezte.
+    </div>
+
+    <div class="notes">
+        <strong>
+            Megjegyzés, külön vélemény (javaslat kitüntetéses oklevélre,
+            illetve ismétlő záróvizsgára):
+        </strong>
+
+        <div class="notes-value">{{ r['notes'] or '' }}</div>
+    </div>
+
+    <p class="closing">
+        Oklevél minősítése:
+        <strong>{{ r['diploma_grade'] or '' }}</strong>
+    </p>
+
+    <p style="margin-top: 30px;">
+        Kelt: Zalaegerszeg, {{ r['exam_date'] or '' }}
+    </p>
+
+    <div class="signatures">
+        <div>
+            <div class="signature-line">
+                Jegyzőkönyvvezető aláírása
+            </div>
+        </div>
+
+        <div>
+            <div class="signature-line">
+                Elnök aláírása
+            </div>
+        </div>
+    </div>
+
+
+<div class="no-print">
+    <button onclick="window.print()">Nyomtatás</button>
+    <a href="/form">Vissza a szerkesztéshez</a>
+</div>
+
+</body>
+</html>
