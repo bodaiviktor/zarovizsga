@@ -13,7 +13,7 @@
    ```
 4. Inicializáld az adatbázist (egyszer):
    ```bash
-   python init_db.py
+   python app.py
    ```
 5. Indítsd az appot:
    ```bash
