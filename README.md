@@ -27,7 +27,7 @@
 
 
 
-## Demo felhasználók (init_db.py létrehozza)
+## Demo felhasználók
 
 - jegyzo / 1234   (jegyző — szerkeszthet)
 
