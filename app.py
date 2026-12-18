@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for, session
 import sqlite3
+from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 
@@ -32,6 +33,14 @@ def ensure_schema():
     conn = get_db()
 
     conn.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password TEXT NOT NULL
+        )
+    """)
+
+    conn.execute("""
         CREATE TABLE IF NOT EXISTS records (
             id INTEGER PRIMARY KEY AUTOINCREMENT
         )
@@ -48,10 +57,29 @@ def ensure_schema():
                 f'ALTER TABLE records ADD COLUMN "{field}" TEXT'
             )
 
+    conn.execute(
+        """
+        INSERT OR IGNORE INTO users (username, password)
+        VALUES (?, ?)
+        """,
+        ('jegyzo', generate_password_hash('1234'))
+    )
+
+    user = conn.execute(
+        'SELECT id, password FROM users WHERE username=?',
+        ('jegyzo',)
+    ).fetchone()
+
+    if user and not user['password'].startswith(('scrypt:', 'pbkdf2:')):
+        hashed_password = generate_password_hash(user['password'])
+
+        conn.execute(
+            'UPDATE users SET password=? WHERE id=?',
+            (hashed_password, user['id'])
+        )
+
     conn.commit()
     conn.close()
-
-
 ensure_schema()
 
 
@@ -73,18 +101,18 @@ def login():
         conn = get_db()
 
         user = conn.execute(
-            'SELECT * FROM users WHERE username=? AND password=?',
-            (username, password)
+            'SELECT * FROM users WHERE username=?',
+            (username,)
         ).fetchone()
 
         conn.close()
 
-        if user:
+        if user and check_password_hash(user['password'], password):
             session['user'] = user['username']
             return redirect(url_for('form'))
-
         else:
             error = 'Hibás belépési adatok'
+
 
     return render_template('login.html', error=error)
 
@@ -178,6 +206,9 @@ def print_record(rec_id):
     ).fetchone()
 
     conn.close()
+
+    if record is None:
+        return "A keresett jegyzőkönyv nem található.", 404
 
     return render_template('print.html', r=record)
 
